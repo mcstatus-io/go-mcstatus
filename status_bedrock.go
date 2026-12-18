@@ -25,15 +25,26 @@ type rawBedrockStatus struct {
 	Players *struct {
 		Online int `json:"online"`
 		Max    int `json:"max"`
+		List   []struct {
+			UUID      string `json:"uuid"`
+			NameRaw   string `json:"name_raw"`
+			NameClean string `json:"name_clean"`
+			NameHTML  string `json:"name_html"`
+		} `json:"list"`
 	} `json:"players"`
 	MOTD struct {
 		Raw   string `json:"raw"`
 		Clean string `json:"clean"`
 		HTML  string `json:"html"`
 	} `json:"motd"`
-	Gamemode string `json:"gamemode"`
-	ServerID string `json:"server_id"`
-	Edition  string `json:"edition"`
+	Gamemode string  `json:"gamemode"`
+	ServerID string  `json:"server_id"`
+	Edition  string  `json:"edition"`
+	Software *string `json:"software"`
+	Plugins  []struct {
+		Name    string `json:"name"`
+		Version string `json:"version"`
+	} `json:"plugins"`
 }
 
 type BedrockStatusResponse struct {
@@ -51,15 +62,26 @@ type BedrockStatusResponse struct {
 	Players *struct {
 		Online int `json:"online"`
 		Max    int `json:"max"`
+		List   []struct {
+			UUID      string `json:"uuid"`
+			NameRaw   string `json:"name_raw"`
+			NameClean string `json:"name_clean"`
+			NameHTML  string `json:"name_html"`
+		} `json:"list"`
 	} `json:"players,omitempty"`
 	MOTD struct {
 		Raw   string `json:"raw"`
 		Clean string `json:"clean"`
 		HTML  string `json:"html"`
 	} `json:"motd,omitempty"`
-	Gamemode string `json:"gamemode,omitempty"`
-	ServerID string `json:"server_id,omitempty"`
-	Edition  string `json:"edition,omitempty"`
+	Gamemode string  `json:"gamemode,omitempty"`
+	ServerID string  `json:"server_id,omitempty"`
+	Edition  string  `json:"edition,omitempty"`
+	Software *string `json:"software"`
+	Plugins  []struct {
+		Name    string `json:"name"`
+		Version string `json:"version"`
+	} `json:"plugins,omitempty"`
 }
 
 type BedrockStatusOptions struct {
@@ -124,5 +146,7 @@ func GetBedrockStatus(host string, port uint16, options ...BedrockStatusOptions)
 		Gamemode:    result.Gamemode,
 		ServerID:    result.ServerID,
 		Edition:     result.Edition,
+		Software:    result.Software,
+		Plugins:     result.Plugins,
 	}, nil
 }
