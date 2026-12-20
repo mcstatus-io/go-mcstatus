@@ -8,51 +8,54 @@ import (
 	"time"
 )
 
+// SendVoteOptions is the vote to send. Username and either Token or PublicKey are required, and any other field
+// left at its zero value takes the API's default.
 type SendVoteOptions struct {
-	Version     uint
-	Host        string
-	Port        uint16
-	Timeout     time.Duration
+	Timeout     float64
 	Username    string
+	UUID        string
 	ServiceName string
 	Timestamp   time.Time
-
-	// Votifier 1
-	PublicKey string
-	IP        string
-
-	// Votifier 2
-	Token string
-	UUID  string
+	Token       string
+	PublicKey   string
+	IP          string
 }
 
 func SendVote(host string, port uint16, options ...SendVoteOptions) error {
-	opts := SendVoteOptions{
-		Version:     2,
-		Timeout:     time.Second * 5,
-		ServiceName: "mcstatus.io",
-		Timestamp:   time.Now(),
-	}
+	var opts SendVoteOptions
 
 	if len(options) > 0 {
 		opts = options[0]
 	}
 
 	params := &url.Values{}
-	params.Set("version", strconv.FormatUint(uint64(opts.Version), 10))
-	params.Set("host", opts.Host)
-	params.Set("port", strconv.FormatUint(uint64(opts.Port), 10))
-	params.Set("timeout", strconv.FormatFloat(opts.Timeout.Seconds(), 'f', 1, 64))
+	params.Set("host", host)
+	params.Set("port", strconv.FormatUint(uint64(port), 10))
+	setTimeoutParam(params, opts.Timeout)
 	params.Set("username", opts.Username)
-	params.Set("serviceName", opts.ServiceName)
-	params.Set("timestamp", opts.Timestamp.Format(time.RFC3339))
 
-	if opts.Version == 1 {
-		params.Set("publickey", opts.PublicKey)
-		params.Set("ip", opts.IP)
-	} else if opts.Version == 2 {
-		params.Set("token", opts.Token)
+	if len(opts.UUID) > 0 {
 		params.Set("uuid", opts.UUID)
+	}
+
+	if len(opts.ServiceName) > 0 {
+		params.Set("serviceName", opts.ServiceName)
+	}
+
+	if !opts.Timestamp.IsZero() {
+		params.Set("timestamp", opts.Timestamp.Format(time.RFC3339))
+	}
+
+	if len(opts.Token) > 0 {
+		params.Set("token", opts.Token)
+	}
+
+	if len(opts.PublicKey) > 0 {
+		params.Set("publickey", opts.PublicKey)
+	}
+
+	if len(opts.IP) > 0 {
+		params.Set("ip", opts.IP)
 	}
 
 	req, err := http.NewRequest("POST", fmt.Sprintf("%s/vote?%s", baseURL, params.Encode()), nil)

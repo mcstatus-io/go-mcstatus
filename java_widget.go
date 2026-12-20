@@ -10,16 +10,18 @@ import (
 )
 
 type JavaWidgetOptions struct {
-	Dark    bool
-	Rounded bool
-	Timeout float64
+	Dark        bool
+	Rounded     bool
+	Border      bool
+	Transparent bool
 }
 
 func GetJavaWidget(host string, port uint16, options ...JavaWidgetOptions) (image.Image, error) {
 	opts := JavaWidgetOptions{
-		Dark:    true,
-		Rounded: true,
-		Timeout: 5.0,
+		Dark:        true,
+		Rounded:     true,
+		Border:      true,
+		Transparent: false,
 	}
 
 	if len(options) > 0 {
@@ -29,7 +31,8 @@ func GetJavaWidget(host string, port uint16, options ...JavaWidgetOptions) (imag
 	params := &url.Values{}
 	params.Set("dark", strconv.FormatBool(opts.Dark))
 	params.Set("rounded", strconv.FormatBool(opts.Rounded))
-	params.Set("timeout", strconv.FormatFloat(opts.Timeout, 'f', 1, 64))
+	params.Set("border", strconv.FormatBool(opts.Border))
+	params.Set("transparent", strconv.FormatBool(opts.Transparent))
 
 	req, err := http.NewRequest("GET", fmt.Sprintf("%s/widget/java/%s:%s?%s", baseURL, url.PathEscape(host), url.PathEscape(strconv.FormatUint(uint64(port), 10)), params.Encode()), nil)
 

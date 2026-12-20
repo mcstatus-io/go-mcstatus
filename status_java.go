@@ -122,7 +122,7 @@ func GetJavaStatus(host string, port uint16, options ...JavaStatusOptions) (*Jav
 
 	params := &url.Values{}
 	params.Set("query", strconv.FormatBool(opts.Query))
-	params.Set("timeout", strconv.FormatFloat(opts.Timeout, 'f', 1, 64))
+	setTimeoutParam(params, opts.Timeout)
 
 	req, err := http.NewRequest("GET", fmt.Sprintf("%s/status/java/%s:%s?%s", baseURL, url.PathEscape(host), url.PathEscape(strconv.FormatUint(uint64(port), 10)), params.Encode()), nil)
 

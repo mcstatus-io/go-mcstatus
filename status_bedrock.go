@@ -85,11 +85,13 @@ type BedrockStatusResponse struct {
 }
 
 type BedrockStatusOptions struct {
+	Query   bool
 	Timeout float64
 }
 
 func GetBedrockStatus(host string, port uint16, options ...BedrockStatusOptions) (*BedrockStatusResponse, error) {
 	opts := BedrockStatusOptions{
+		Query:   true,
 		Timeout: 5.0,
 	}
 
@@ -98,7 +100,8 @@ func GetBedrockStatus(host string, port uint16, options ...BedrockStatusOptions)
 	}
 
 	params := &url.Values{}
-	params.Set("timeout", strconv.FormatFloat(opts.Timeout, 'f', 1, 64))
+	params.Set("query", strconv.FormatBool(opts.Query))
+	setTimeoutParam(params, opts.Timeout)
 
 	req, err := http.NewRequest("GET", fmt.Sprintf("%s/status/bedrock/%s:%s?%s", baseURL, url.PathEscape(host), url.PathEscape(strconv.FormatUint(uint64(port), 10)), params.Encode()), nil)
 
